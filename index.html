@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mythological Story Animator</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕉️</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🕉️ Mythological Story Animator</h1>
+            <p>Create animated stories with camera movements, sound effects, and music</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Script Input Section -->
+            <section class="script-section">
+                <h2>Your Script</h2>
+                <textarea 
+                    id="scriptInput" 
+                    placeholder="Enter your mythological script here...&#10;&#10;You can write:&#10;• Simple narrative: 'In the ancient land of Ayodhya, Lord Rama stood tall...'&#10;• Structured format with scenes, characters, and dialogue&#10;&#10;The AI will automatically extract scenes and generate images!"
+                    rows="15"
+                ></textarea>
+                <div class="script-info">
+                    <p>✨ <strong>AI-Powered:</strong> The app will automatically generate images, music, sound effects, and camera movements based on your script!</p>
+                    <p>💡 <strong>Script Format:</strong> You can write scripts with dialogue (Character: dialogue) - the app will automatically convert it to narrative format!</p>
+                    <p>🎬 <strong>Smart Image Generation:</strong> Images are generated for settings, character appearances, and interactions automatically!</p>
+                </div>
+            </section>
+
+            <!-- AI Generation Settings -->
+            <section class="ai-settings-section">
+                <h2>🤖 AI Generation Settings</h2>
+                <div class="ai-settings">
+                    <div class="setting-group">
+                        <h3>Scene Planning</h3>
+                        <label>
+                            <input type="checkbox" id="useAIScenePlanning" checked>
+                            <span>Use AI to plan scenes (recommended)</span>
+                        </label>
+                        <p class="setting-hint">Sends your full script + all settings to the AI. It decides how many images to create and what each image should show. Requires OpenAI or Gemini API key.</p>
+                    </div>
+                    <div class="setting-group">
+                        <h3>Image Generation</h3>
+                        <label>
+                            <input type="radio" name="imageSource" value="unsplash" checked>
+                            <span>Unsplash (High-quality photos)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="imageSource" value="pexels">
+                            <span>Pexels (Free stock photos)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="imageSource" value="ai">
+                            <span>AI Generated (Requires API key)</span>
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <h3>AI Provider</h3>
+                        <label>
+                            <input type="radio" name="aiProvider" value="openai" checked>
+                            <span>OpenAI (DALL-E 3)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="aiProvider" value="gemini">
+                            <span>Google Gemini (Imagen)</span>
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <h3>Music Source</h3>
+                        <label>
+                            <input type="radio" name="musicSource" value="royalty-free" checked>
+                            <span>Royalty-Free Music (Free)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="musicSource" value="ai">
+                            <span>AI-Generated Music (Suno API)</span>
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <h3>Music Style</h3>
+                        <label>
+                            <input type="radio" name="musicStyle" value="epic" checked>
+                            <span>Epic & Dramatic</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="musicStyle" value="mystical">
+                            <span>Mystical & Spiritual</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="musicStyle" value="peaceful">
+                            <span>Peaceful & Serene</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="musicStyle" value="adventure">
+                            <span>Adventure & Action</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="musicStyle" value="none">
+                            <span>None (No Background Music)</span>
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <h3>API Keys (Optional)</h3>
+                        <label>
+                            Unsplash API Key (for better image quality):
+                            <input type="text" id="unsplashApiKey" placeholder="Leave empty to use demo mode">
+                        </label>
+                        <label>
+                            OpenAI API Key (for DALL-E 3 image generation):
+                            <input type="text" id="openaiApiKey" placeholder="sk-..." style="font-family: monospace;">
+                        </label>
+                        <label>
+                            Google Gemini API Key (for Imagen image generation):
+                            <input type="text" id="geminiApiKey" placeholder="AIza..." style="font-family: monospace;">
+                        </label>
+                        <label>
+                            Suno API Key (for AI music generation - optional):
+                            <input type="text" id="sunoApiKey" placeholder="suno-..." style="font-family: monospace;">
+                        </label>
+                        <p class="api-note">
+                            💡 <strong>Important:</strong> API keys are optional. The app works without them using free services.<br>
+                            🔑 <strong>Get API Keys:</strong> 
+                            <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI</a> | 
+                            <a href="https://makersuite.google.com/app/apikey" target="_blank">Google Gemini</a> |
+                            <a href="https://suno.ai" target="_blank">Suno (AI Music)</a><br>
+                            ⚠️ <strong>CORS Note:</strong> If you get CORS errors, you may need to use a CORS proxy or run a backend server. 
+                            For testing, try Unsplash or Pexels first (they work without API keys).<br>
+                            🎵 <strong>AI Music:</strong> Suno API may require a backend proxy. You can set a proxy URL using: <code>localStorage.setItem('sunoProxyUrl', 'YOUR_PROXY_URL')</code>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Generated Assets Preview -->
+            <section class="assets-section" id="assetsSection" style="display: none;">
+                <h2>🎨 Generated Assets</h2>
+                <div class="assets-tabs">
+                    <button class="tab-btn active" data-tab="images">Images</button>
+                    <button class="tab-btn" data-tab="music">Music</button>
+                    <button class="tab-btn" data-tab="effects">Sound Effects</button>
+                    <button class="tab-btn" data-tab="voice">Voice</button>
+                </div>
+                <div class="tab-content active" id="imagesTab">
+                    <div style="margin-bottom: 15px;">
+                        <label class="btn btn-secondary" style="display: inline-block; cursor: pointer;">
+                            📤 Upload Custom Images
+                            <input type="file" id="imageUpload" multiple accept="image/*" style="display: none;" onchange="animator.handleImageUpload(event)">
+                        </label>
+                        <p style="font-size: 0.85em; color: var(--text-secondary); margin-top: 5px;">
+                            Upload your own images to use instead of generated ones. Images will be added to the scene sequence.
+                        </p>
+                    </div>
+                    <div class="image-preview-grid" id="imagePreviewGrid"></div>
+                </div>
+                <div class="tab-content" id="musicTab">
+                    <div class="music-preview" id="musicPreview">
+                        <p>Background music will be generated automatically</p>
+                    </div>
+                </div>
+                <div class="tab-content" id="effectsTab">
+                    <div class="effects-preview" id="effectsPreview">
+                        <p>Sound effects will be generated based on script content</p>
+                    </div>
+                </div>
+                <div class="tab-content" id="voiceTab">
+                    <div class="voice-preview" id="voicePreview">
+                        <p>AI voice will be generated here when you select "AI-Generated Voice" and generate animation</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Voice/Narration Section -->
+            <section class="voice-section">
+                <h2>🎙️ Storytelling Voice</h2>
+                <div class="voice-controls">
+                    <div class="voice-item">
+                        <label>Select Mythological Voice:</label>
+                        <div class="voice-options">
+                            <label class="voice-option">
+                                <input type="radio" name="mythologicalVoice" value="male" checked>
+                                <span>👨 Deep Male Voice</span>
+                            </label>
+                            <label class="voice-option">
+                                <input type="radio" name="mythologicalVoice" value="female">
+                                <span>👩 Deep Female Voice</span>
+                            </label>
+                        </div>
+                        <button id="testVoiceBtn" class="btn btn-small">Test Voice</button>
+                    </div>
+                    <div class="voice-settings">
+                        <label>
+                            Speech Rate:
+                            <input type="range" id="voiceRate" min="0.5" max="2" step="0.1" value="0.9">
+                            <span id="voiceRateValue">0.9x</span>
+                        </label>
+                        <label>
+                            Pitch:
+                            <input type="range" id="voicePitch" min="0.5" max="2" step="0.1" value="0.8">
+                            <span id="voicePitchValue">0.8</span>
+                        </label>
+                        <label>
+                            Dialogue Volume:
+                            <input type="range" id="voiceVolume" min="0" max="1" step="0.1" value="0.8">
+                            <span id="voiceVolumeValue">80%</span>
+                        </label>
+                        <label>
+                            Background Music Volume:
+                            <input type="range" id="musicVolume" min="0" max="1" step="0.1" value="0.5">
+                            <span id="musicVolumeValue">50%</span>
+                        </label>
+                    </div>
+                    <div class="narration-toggle">
+                        <label>
+                            <input type="checkbox" id="enableNarration" checked>
+                            Enable Text-to-Speech Narration
+                        </label>
+                    </div>
+                    <div class="voice-source-selection">
+                        <label>Voice Source:</label>
+                        <div class="voice-options">
+                            <label class="voice-option">
+                                <input type="radio" name="voiceSource" value="browser" checked>
+                                <span>🔊 Browser Voice (Free)</span>
+                            </label>
+                            <label class="voice-option">
+                                <input type="radio" name="voiceSource" value="ai">
+                                <span>🤖 AI-Generated Voice (OpenAI TTS)</span>
+                            </label>
+                        </div>
+                        <p class="voice-info">AI voice will be generated during animation creation. Requires OpenAI API key. (Gemini doesn't support TTS yet)</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Animation Preview Section -->
+            <section class="preview-section">
+                <h2>Preview</h2>
+                <div class="preview-container">
+                    <div class="canvas-wrapper" id="canvasWrapper">
+                        <canvas id="animationCanvas"></canvas>
+                        <div class="canvas-overlay">
+                            <div class="play-button" id="playButton">▶️</div>
+                        </div>
+                    </div>
+                    <div class="timeline-container">
+                        <div class="timeline" id="timeline">
+                            <div class="timeline-progress" id="timelineProgress"></div>
+                        </div>
+                        <div class="time-display">
+                            <span id="currentTime">0:00</span> / <span id="totalTime">0:00</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Controls Section -->
+            <section class="controls-section">
+                <h2>Controls</h2>
+                <div class="control-buttons">
+                    <button id="generateBtn" class="btn btn-primary">Generate Animation</button>
+                    <button id="playBtn" class="btn btn-secondary" disabled>Play</button>
+                    <button id="pauseBtn" class="btn btn-secondary" disabled>Pause</button>
+                    <button id="stopBtn" class="btn btn-secondary" disabled>Stop</button>
+                    <button id="exportBtn" class="btn btn-success" disabled>Export Video for YouTube</button>
+                </div>
+                <div class="animation-settings">
+                    <label>
+                        Animation Speed:
+                        <input type="range" id="speedSlider" min="0.5" max="2" step="0.1" value="1">
+                        <span id="speedValue">1.0x</span>
+                    </label>
+                    <label>
+                        Pan Duration (seconds):
+                        <input type="number" id="panDuration" min="1" max="10" value="3" step="0.5">
+                    </label>
+                </div>
+            </section>
+
+            <!-- Video Export Section -->
+            <section class="export-section" id="exportSection" style="display: none;">
+                <h2>📹 Video Export for YouTube</h2>
+                <div class="export-settings">
+                    <div class="export-option">
+                        <label>
+                            <input type="radio" name="exportQuality" value="1080p" checked>
+                            <span>1080p (Full HD) - Recommended for YouTube</span>
+                        </label>
+                    </div>
+                    <div class="export-option">
+                        <label>
+                            <input type="radio" name="exportQuality" value="720p">
+                            <span>720p (HD)</span>
+                        </label>
+                    </div>
+                    <div class="export-option">
+                        <label>
+                            <input type="radio" name="exportQuality" value="480p">
+                            <span>480p (SD)</span>
+                        </label>
+                    </div>
+                    <div class="export-option">
+                        <h4>Export Format:</h4>
+                        <label>
+                            <input type="radio" name="exportFormat" value="webm" checked>
+                            <span>WebM (Recommended - Smaller file size)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="exportFormat" value="mp4">
+                            <span>MP4 (Widely compatible)</span>
+                        </label>
+                    </div>
+                    <div class="export-option">
+                        <h4>Export:</h4>
+                        <label>
+                            <input type="radio" name="exportType" value="video" checked>
+                            <span>Video only</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="exportType" value="audio">
+                            <span>Audio only</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="exportType" value="both">
+                            <span>Both (Video + Audio)</span>
+                        </label>
+                    </div>
+                    <div class="export-info">
+                        <p>📌 <strong>Export includes:</strong></p>
+                        <ul>
+                            <li>✅ Canvas animation with pan movements</li>
+                            <li>✅ Text overlays (subtitles)</li>
+                            <li>✅ Background music (if added)</li>
+                            <li>⚠️ Voice narration: Text-to-speech may not be perfectly captured. For best results, consider recording narration separately or using pre-recorded audio.</li>
+                        </ul>
+                        <p class="export-note">💡 <strong>Export Tips:</strong></p>
+                        <ul class="export-note-list">
+                            <li>Use 1080p for best quality (YouTube supports up to 4K)</li>
+                            <li>WebM format is smaller and widely supported</li>
+                            <li>MP4 format is more compatible but may require conversion</li>
+                            <li>Export audio separately to edit narration or music independently</li>
+                            <li>For longer videos, consider breaking into parts for better engagement</li>
+                            <li>Add a compelling title and description when uploading</li>
+                            <li>Use relevant tags like #Mythology #Storytelling #IndianMythology</li>
+                        </ul>
+                        <p class="export-note" style="margin-top: 10px; color: var(--text-secondary);">
+                            ⚠️ <strong>Note:</strong> MP4 conversion may not be available in all browsers. If MP4 export fails, WebM will be provided instead. 
+                            You can convert WebM to MP4 using online converters or FFmpeg.
+                        </p>
+                    </div>
+                    <div class="export-progress" id="exportProgress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p class="progress-text" id="progressText">Preparing export...</p>
+                    </div>
+                    <div class="export-actions">
+                        <button id="startExportBtn" class="btn btn-primary">Start Export</button>
+                        <button id="cancelExportBtn" class="btn btn-secondary" style="display: none;">Cancel</button>
+                        <div id="downloadLinks" style="display: none; margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                            <a id="downloadVideoLink" class="btn btn-success" style="display: none;">📥 Download Video</a>
+                            <a id="downloadAudioLink" class="btn btn-success" style="display: none;">🎵 Download Audio</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# FastAPI and server
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+
+# Image generation
+replicate>=0.34.0
+httpx>=0.27.0
+# Pillow is optional - only needed for placeholder images if Replicate fails
+# If Pillow fails to install, the app will still work but placeholder images won't be generated
+# Try: pip install Pillow --upgrade
+# Or install system dependencies first: brew install libjpeg libpng (macOS)
+Pillow>=11.0.0; python_version<"3.14"
+# For Python 3.14+, try installing from source or use pre-built wheels
+# Pillow>=11.0.0
+
+# Text-to-Speech
+edge-tts>=6.1.9
+
+# OpenAI (for script segmentation)
+openai>=1.54.0
+
+# Video processing (FFmpeg is installed separately)
+# FFmpeg must be installed on system:
+# macOS: brew install ffmpeg
+# Linux: sudo apt-get install ffmpeg
+# Windows: Download from https://ffmpeg.org/download.html

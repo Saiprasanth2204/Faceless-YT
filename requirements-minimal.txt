@@ -1,0 +1,18 @@
+# Minimal requirements (without Pillow)
+# Use this if Pillow fails to install on Python 3.13/3.14
+
+# FastAPI and server
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+
+# Image generation
+replicate>=0.34.0
+httpx>=0.27.0
+# Pillow skipped - placeholder images won't work, but app functions fine
+
+# Text-to-Speech
+edge-tts>=6.1.9
+
+# OpenAI (for script segmentation)
+openai>=1.54.0
