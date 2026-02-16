@@ -170,36 +170,63 @@ async def process_video_generation(
     5. Render video with FFmpeg
     """
     try:
-        # Step 1: Segment script
-        update_status(job_id, "segmenting", 10.0, "Segmenting script into cinematic blocks...")
-        blocks = await segment_script(script, openai_api_key)
-        
-        blocks_file = TMP_DIR / f"{job_id}_blocks.json"
-        with open(blocks_file, "w") as f:
-            json.dump(blocks, f, indent=2)
-        
-        # Step 2: Generate images
-        if not replicate_api_key:
-            update_status(job_id, "error", 0.0, "Replicate API key is required for image generation")
-            raise ValueError("Replicate API key is required")
-        
-        update_status(job_id, "generating_images", 30.0, f"Generating {len(blocks)} images with Replicate...")
-        print(f"Starting image generation for {len(blocks)} blocks with Replicate API key: {replicate_api_key[:10]}...")
-        image_paths = await generate_images(blocks, replicate_api_key, job_id)
-        print(f"Successfully generated {len(image_paths)} images")
-        
-        # Step 3: Generate narration
+        # Step 1: Generate narration FIRST to know actual duration
         # Ensure we're using a male voice (fallback if not provided)
         if not voice or voice == "en-US-AriaNeural":
             voice = "en-GB-RyanNeural"
             print(f"Using default male voice: {voice}")
         
-        update_status(job_id, "generating_narration", 60.0, f"Generating narration with voice: {voice}...")
+        update_status(job_id, "generating_narration", 20.0, f"Generating narration with voice: {voice}...")
         print(f"Generating narration with voice: {voice}")
         print(f"Full script length: {len(script)} characters")
-        print(f"Script preview (first 200 chars): {script[:200]}...")
-        print(f"Script preview (last 200 chars): ...{script[-200:]}")
         narration_path = await generate_narration(script, voice, job_id)
+        
+        # Get actual audio duration
+        import subprocess as sp
+        result = sp.run([
+            "ffprobe",
+            "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1",
+            narration_path
+        ], capture_output=True, text=True)
+        
+        audio_duration = None
+        if result.returncode == 0:
+            try:
+                audio_duration = float(result.stdout.strip())
+                print(f"Audio duration: {audio_duration:.2f} seconds")
+            except:
+                pass
+        
+        # Step 2: Segment script with audio duration in mind
+        update_status(job_id, "segmenting", 30.0, "Segmenting script into cinematic blocks...")
+        blocks = await segment_script(script, openai_api_key, target_duration=audio_duration)
+        
+        # Adjust block durations to match audio duration
+        if audio_duration and blocks:
+            total_block_duration = sum(b.get("duration_seconds", 5) for b in blocks)
+            if total_block_duration != audio_duration:
+                print(f"Adjusting block durations: {total_block_duration:.2f}s -> {audio_duration:.2f}s")
+                # Scale durations proportionally
+                scale_factor = audio_duration / total_block_duration
+                for block in blocks:
+                    block["duration_seconds"] = round(block.get("duration_seconds", 5) * scale_factor, 2)
+                print(f"Adjusted durations: {sum(b.get('duration_seconds', 5) for b in blocks):.2f}s")
+        
+        blocks_file = TMP_DIR / f"{job_id}_blocks.json"
+        with open(blocks_file, "w") as f:
+            json.dump(blocks, f, indent=2)
+        
+        # Step 3: Generate images
+        if not replicate_api_key:
+            update_status(job_id, "error", 0.0, "Replicate API key is required for image generation")
+            raise ValueError("Replicate API key is required")
+        
+        update_status(job_id, "generating_images", 50.0, f"Generating {len(blocks)} images with Replicate...")
+        print(f"Starting image generation for {len(blocks)} blocks with Replicate API key: {replicate_api_key[:10]}...")
+        image_paths = await generate_images(blocks, replicate_api_key, job_id)
+        print(f"Successfully generated {len(image_paths)} images")
         
         # Verify audio file exists and get its duration
         import subprocess as sp
@@ -226,8 +253,15 @@ async def process_video_generation(
         update_status(job_id, "matching_sfx", 70.0, "Matching sound effects...")
         sfx_paths = await match_sound_effects(blocks, job_id)
         
+        # Verify we have enough images for all blocks
+        if len(image_paths) < len(blocks):
+            print(f"Warning: Only {len(image_paths)} images for {len(blocks)} blocks. Repeating last image.")
+            # Repeat last image for remaining blocks
+            while len(image_paths) < len(blocks):
+                image_paths.append(image_paths[-1])
+        
         # Step 5: Render video
-        update_status(job_id, "rendering", 80.0, "Rendering video with FFmpeg...")
+        update_status(job_id, "rendering", 80.0, f"Rendering video with {len(blocks)} blocks ({sum(b.get('duration_seconds', 5) for b in blocks):.1f}s total)...")
         video_path = await render_video(
             image_paths=image_paths,
             narration_path=narration_path,
